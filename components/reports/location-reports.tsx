@@ -6,13 +6,15 @@ import { Download, Loader2 as Loader2Icon, TrendingUp, TrendingDown, AlertTriang
 import {
     getSalesReport,
     getInventoryReport,
+    getClinicReport,
+    startOfMonthISO,
+    todayISO,
     type SalesReport,
     type InventoryReport,
+    type ClinicReport,
     type MovementType,
-    exportReports,
-    type ReportType,
-    type ExportFormat,
 } from "@/lib/report";
+import ExportModal from "@/components/reports/export-modal";
 
 const MOVEMENT_LABELS: Record<MovementType, string> = {
     purchases: "Purchases",
@@ -34,70 +36,39 @@ interface LocationReportsProps {
     clinicOnly?: boolean;
 }
 
-function todayISO(): string {
-    return new Date().toISOString().slice(0, 10);
-}
-
-function startOfMonthISO(): string {
-    const d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10);
-}
-
 export default function LocationReports({ locationId, clinicOnly = false }: Readonly<LocationReportsProps>) {
+    // Draft range (what's in the date inputs) vs applied range (what the dashboard shows)
     const [from, setFrom] = useState(startOfMonthISO());
     const [to, setTo] = useState(todayISO());
     const [appliedRange, setAppliedRange] = useState({ from, to });
+    const [rangeError, setRangeError] = useState<string | null>(null);
 
     const [salesReport, setSalesReport] = useState<SalesReport | null>(null);
     const [inventoryReport, setInventoryReport] = useState<InventoryReport | null>(null);
-    const [loading, setLoading] = useState(!clinicOnly);
+    const [clinicReport, setClinicReport] = useState<ClinicReport | null>(null);
+    const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
 
-    const [selectedExportTypes, setSelectedExportTypes] = useState<ReportType[]>(clinicOnly ? ["clinic"] : ["sales"]);
-    const [exportFormat, setExportFormat] = useState<ExportFormat>("xlsx");
-    const [exporting, setExporting] = useState(false);
+    const [exportOpen, setExportOpen] = useState(false);
 
-function toggleExportType(type: ReportType) {
-    setSelectedExportTypes((current) =>
-        current.includes(type) ? current.filter((t) => t !== type) : [...current, type]
-    );
-}
-
-async function handleExport() {
-    if (selectedExportTypes.length === 0) {
-        setLoadError("Select at least one report to export.");
-        return;
-    }
-    setExporting(true);
-    try {
-        await exportReports({
-            reports: selectedExportTypes,
-            format: exportFormat,
-            from: appliedRange.from,
-            to: appliedRange.to,
-            locationId,
-        });
-    } catch (err) {
-        setLoadError(err instanceof Error ? err.message : "Export failed.");
-    } finally {
-        setExporting(false);
-    }
-}
-
+    // Load the dashboard on mount and whenever the applied range / location changes
     useEffect(() => {
-        if (clinicOnly) return;
         let cancelled = false;
         setLoading(true);
         setLoadError(null);
 
+        const params = { from: appliedRange.from, to: appliedRange.to, locationId };
+
         Promise.all([
-            getSalesReport({ from: appliedRange.from, to: appliedRange.to, locationId }),
-            getInventoryReport({ from: appliedRange.from, to: appliedRange.to, locationId }),
+            clinicOnly ? Promise.resolve(null) : getSalesReport(params),
+            clinicOnly ? Promise.resolve(null) : getInventoryReport(params),
+            getClinicReport(params),
         ])
-            .then(([sales, inventory]) => {
+            .then(([sales, inventory, clinic]) => {
                 if (cancelled) return;
                 setSalesReport(sales);
                 setInventoryReport(inventory);
+                setClinicReport(clinic);
             })
             .catch((err) => {
                 if (cancelled) return;
@@ -113,10 +84,15 @@ async function handleExport() {
     }, [appliedRange, locationId, clinicOnly]);
 
     function applyRange() {
-        if (new Date(from) > new Date(to)) {
-            setLoadError("Start date must be before end date.");
+        if (!from || !to) {
+            setRangeError("Pick both a start and an end date.");
             return;
         }
+        if (new Date(from) > new Date(to)) {
+            setRangeError("Start date must be before end date.");
+            return;
+        }
+        setRangeError(null);
         setAppliedRange({ from, to });
     }
 
@@ -125,12 +101,15 @@ async function handleExport() {
         const newTo = todayISO();
         setFrom(newFrom);
         setTo(newTo);
+        setRangeError(null);
         setAppliedRange({ from: newFrom, to: newTo });
     }
 
+    const fmt = (n: number | undefined | null) => (n ?? 0).toLocaleString();
+
     return (
         <div>
-            {/* Date range controls */}
+            {/* Date range + download */}
             <div className="mb-6 flex flex-wrap items-end gap-3 pry-ff bg-pry-clr p-3 rounded-2xl border border-slate-100">
                 <div>
                     <label htmlFor="report-from" className="mb-1 block text-xs font-medium text-slate-500">
@@ -140,6 +119,7 @@ async function handleExport() {
                         id="report-from"
                         type="date"
                         value={from}
+                        max={todayISO()}
                         onChange={(e) => setFrom(e.target.value)}
                         className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-acc-clr"
                     />
@@ -152,6 +132,7 @@ async function handleExport() {
                         id="report-to"
                         type="date"
                         value={to}
+                        max={todayISO()}
                         onChange={(e) => setTo(e.target.value)}
                         className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-acc-clr"
                     />
@@ -170,71 +151,28 @@ async function handleExport() {
                 >
                     This Month
                 </button>
+
+                <button
+                    type="button"
+                    onClick={() => setExportOpen(true)}
+                    className="ml-auto flex items-center gap-2 rounded-lg border border-acc-clr px-4 py-2 text-sm font-medium text-acc-clr hover:bg-slate-50"
+                >
+                    <Download className="h-3.5 w-3.5" />
+                    Download
+                </button>
+
+                {rangeError && <p className="w-full text-xs text-red-500">{rangeError}</p>}
             </div>
 
-            {/* Export controls */}
-<div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 bg-pry-clr p-3">
-    <span className="text-xs font-medium text-slate-500 sec-ff">Export:</span>
-
-        {!clinicOnly && (
-        <>
-            <label className="flex items-center gap-1.5 text-sm text-slate-600 pry-ff">
-                <input
-                    type="checkbox"
-                    checked={selectedExportTypes.includes("sales")}
-                    onChange={() => toggleExportType("sales")}
-                    className="rounded border-slate-300 text-acc-clr focus:ring-acc-clr"
+            {exportOpen && (
+                <ExportModal
+                    defaultRange={appliedRange}
+                    locationId={locationId}
+                    clinicOnly={clinicOnly}
+                    onClose={() => setExportOpen(false)}
                 />
-                Sales
-            </label>
-            <label className="flex items-center gap-1.5 text-sm text-slate-600 pry-ff">
-                <input
-                    type="checkbox"
-                    checked={selectedExportTypes.includes("inventory")}
-                    onChange={() => toggleExportType("inventory")}
-                    className="rounded border-slate-300 text-acc-clr focus:ring-acc-clr"
-                />
-                Inventory
-            </label>
-        </>
-    )}
-    <label className="flex items-center gap-1.5 text-sm text-slate-600 pry-ff">
-        <input
-            type="checkbox"
-            checked={selectedExportTypes.includes("clinic")}
-            onChange={() => toggleExportType("clinic")}
-            className="rounded border-slate-300 text-acc-clr focus:ring-acc-clr"
-        />
-        Clinic Operations
-    </label>
-
-    <select
-        value={exportFormat}
-        onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
-        className="rounded-lg border border-slate-200 bg-pry-clr px-2.5 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-acc-clr pry-ff"
-    >
-        <option value="xlsx">XLSX</option>
-        <option value="csv">CSV</option>
-    </select>
-
-    <button
-        type="button"
-        onClick={handleExport}
-        disabled={exporting || selectedExportTypes.length === 0}
-        className="ml-auto flex items-center gap-2 rounded-lg bg-acc-clr px-4 py-1.5 text-sm font-medium text-pry-clr hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 pry-ff"
-    >
-        {exporting ? <Loader2Icon className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-        Download
-    </button>
-            </div>
-            
-
-            {clinicOnly && (
-                <p className="mb-6 text-sm text-slate-500 sec-ff">
-                    Your plan includes the Clinic Operations report: appointments, visits and new patients.
-                    Sales and inventory reports come with plans that include Inventory &amp; POS.
-                </p>
             )}
+
             {loading ? (
                 <div className="flex justify-center py-16">
                     <Loader2Icon className="h-6 w-6 animate-spin text-acc-clr" />
@@ -243,6 +181,23 @@ async function handleExport() {
                 <p className="py-8 text-center text-sm text-red-500 sec-ff">{loadError}</p>
             ) : (
                 <div className="space-y-8">
+                    {/* ── Clinic operations report ── */}
+                    {clinicReport && (
+                        <section>
+                            <h3 className="mb-3 text-sm font-semibold text-slate-800 sec-ff">Clinic Operations</h3>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                <ReportStat label="Appointments" value={fmt(clinicReport.appointmentsCount)} />
+                                <ReportStat label="Visits" value={fmt(clinicReport.visitsCount)} />
+                                <ReportStat label="New Patients" value={fmt(clinicReport.newPatientsCount)} />
+                            </div>
+                            {clinicOnly && (
+                                <p className="mt-3 text-xs text-slate-400 sec-ff">
+                                    Sales and inventory reports come with plans that include Inventory &amp; POS.
+                                </p>
+                            )}
+                        </section>
+                    )}
+
                     {/* ── Sales report ── */}
                     {salesReport && (
                         <section>
@@ -326,7 +281,7 @@ async function handleExport() {
                                 )}
                             </div>
 
-                            <div className="overflow-hidden rounded-xl border border-slate-100 bg-pry-clr shadow-sm  pry-ff">
+                            <div className="overflow-hidden rounded-xl border border-slate-100 bg-pry-clr shadow-sm pry-ff">
                                 <table className="w-full text-left text-sm">
                                     <thead>
                                         <tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">

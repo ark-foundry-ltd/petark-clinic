@@ -3,6 +3,26 @@
 import api from "@/lib/api";
 import { AxiosError } from "axios";
 
+// ─── Date helpers (local time, so Nigeria's UTC+1 doesn't shift the day) ───
+
+export function toLocalISO(d: Date): string {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+}
+
+export function todayISO(): string {
+    return toLocalISO(new Date());
+}
+
+export function startOfMonthISO(): string {
+    const d = new Date();
+    return toLocalISO(new Date(d.getFullYear(), d.getMonth(), 1));
+}
+
+// ─── Shared types ───────────────────────────────────────────────────────
+
 export type PaymentMethod = "cash" | "transfer" | "pos_card";
 
 export interface ReportDateRange {
@@ -14,6 +34,15 @@ export interface ReportParams {
     from?: string; // ISO date string — defaults to start of current month on the backend
     to?: string;   // ISO date string — defaults to now on the backend
     locationId?: string;
+}
+
+function toError(error: unknown, fallback: string, logLabel: string): Error {
+    if (error instanceof AxiosError) {
+        console.error(`${logLabel}:`, error.response?.data || error.message);
+        return new Error(error.response?.data?.message || error.message || fallback);
+    }
+    console.error(`${logLabel}:`, error);
+    return error instanceof Error ? error : new Error(fallback);
 }
 
 // ─── Sales report ───────────────────────────────────────────────────────
@@ -59,13 +88,7 @@ export async function getSalesReport(params: ReportParams = {}): Promise<SalesRe
         const response = await api.get("/reports/sales", { params });
         return response.data.data;
     } catch (error) {
-        if (error instanceof AxiosError) {
-            const message = error.response?.data?.message || error.message;
-            console.error("Error fetching sales report:", error.response?.data || error.message);
-            throw new Error(message);
-        }
-        console.error("Error fetching sales report:", error);
-        throw error;
+        throw toError(error, "Couldn't load the sales report.", "Error fetching sales report");
     }
 }
 
@@ -89,13 +112,27 @@ export async function getInventoryReport(params: ReportParams = {}): Promise<Inv
         const response = await api.get("/reports/inventory", { params });
         return response.data.data;
     } catch (error) {
-        if (error instanceof AxiosError) {
-            const message = error.response?.data?.message || error.message;
-            console.error("Error fetching inventory report:", error.response?.data || error.message);
-            throw new Error(message);
-        }
-        console.error("Error fetching inventory report:", error);
-        throw error;
+        throw toError(error, "Couldn't load the inventory report.", "Error fetching inventory report");
+    }
+}
+
+// ─── Clinic operations report ────────────────────────────────────────────
+// NOTE: needs a GET /reports/clinic endpoint. Adjust these fields to match
+// whatever your backend actually returns.
+
+export interface ClinicReport {
+    range: ReportDateRange;
+    appointmentsCount: number;
+    visitsCount: number;
+    newPatientsCount: number;
+}
+
+export async function getClinicReport(params: ReportParams = {}): Promise<ClinicReport> {
+    try {
+        const response = await api.get("/reports/clinic", { params });
+        return response.data.data;
+    } catch (error) {
+        throw toError(error, "Couldn't load the clinic report.", "Error fetching clinic report");
     }
 }
 
@@ -134,6 +171,6 @@ export async function exportReports(params: ExportReportsParams): Promise<void> 
             throw new Error("Failed to export reports");
         }
         console.error("Error exporting reports:", error);
-        throw error;
+        throw error instanceof Error ? error : new Error("Failed to export reports");
     }
 }
