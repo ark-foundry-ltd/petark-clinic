@@ -71,7 +71,7 @@ export interface TimelineVisit {
     vitals: TimelineVitals;
     notes?: string;
     soap?: TimelineSOAP;
-    billing: { professionalFee: number; vat: number; total: number };
+    billing: { professionalFee: number; total: number };
     paymentStatus: string;
     servicesProvided?: string[];
     selectedServices?: TimelineService[];
