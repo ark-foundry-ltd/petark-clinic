@@ -1,4 +1,4 @@
-// lib/api.ts (or wherever your axios instance is configured)
+// lib/api.ts
 import axios from "axios";
 
 const api = axios.create({
@@ -6,7 +6,6 @@ const api = axios.create({
     timeout: 30000,
 });
 
-// Add a request interceptor to add the clinic_token to every request
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem("clinic_token");
@@ -15,9 +14,22 @@ api.interceptors.request.use(
         }
         return config;
     },
+    (error) => Promise.reject(error)
+);
+
+// A 403 means "not allowed", not "something broke": surface the friendly message
+api.interceptors.response.use(
+    (res) => res,
     (error) => {
+        if (axios.isAxiosError(error) && error.response?.status === 403) {
+            error.message =
+                error.response.data?.message ?? "You don't have access to this.";
+        }
         return Promise.reject(error);
     }
 );
+
+export const isForbiddenError = (error: unknown) =>
+    axios.isAxiosError(error) && error.response?.status === 403;
 
 export default api;

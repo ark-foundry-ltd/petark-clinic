@@ -7,7 +7,7 @@ import { getUser, User } from "@/lib/user";
 import {
     Loader2, MapPin, Phone, Mail, Building2, Clock, PawPrint, UserIcon,
     Sparkles, Rocket, Layers, Zap, Crown, Stethoscope, HeartPulse,
-    AlertCircle, CheckCircle2, ClipboardList, LucideIcon
+    AlertCircle, CheckCircle2, ClipboardList, LucideIcon, MessageSquare
 } from "lucide-react";
 import type { Plan } from "@/lib/plan";
 import UpdateServices from "@/components/clinic/update-services";
@@ -285,6 +285,13 @@ export default function ProfileCard() {
                             {" - "}
                             {profile.trial?.endsAt ? new Date(profile.trial.endsAt).toLocaleDateString() : "-"}
                         </InfoRow>
+                        <div className="sm:col-span-2">
+                            <InfoRow icon={MessageSquare} label="Default reminder message">
+                                {profile.defaultReminderMessage || (
+                                    <span className="text-gray-400 font-normal">Not set. PetArk&apos;s standard wording is used.</span>
+                                )}
+                            </InfoRow>
+                        </div>
                     </div>
                 </div>
             </div>

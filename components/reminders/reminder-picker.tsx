@@ -11,6 +11,7 @@ export interface ReminderRow {
     at: string;              // datetime-local value, used when when === "exact"
     channels: ReminderChannel[];
     message: string;
+    alsoClinic: boolean;     // also send the clinic its own copy
 }
 
 export const MAX_REMINDER_ROWS = 10;
@@ -42,15 +43,16 @@ export function newReminderRow(partial: Partial<ReminderRow> = {}): ReminderRow 
         at: "",
         channels: ["sms", "push"],
         message: "",
+        alsoClinic: false,
         ...partial,
     };
 }
 
 // Starting suggestion: 1 day and 1 hour before (the clinic can change or remove them)
-export function defaultReminderRows(presets = true): ReminderRow[] {
+export function defaultReminderRows(presets = true, alsoClinic = false): ReminderRow[] {
     return presets
-        ? [newReminderRow({ when: "1440" }), newReminderRow({ when: "60" })]
-        : [newReminderRow({ when: "exact" })];
+        ? [newReminderRow({ when: "1440", alsoClinic }), newReminderRow({ when: "60", alsoClinic })]
+        : [newReminderRow({ when: "exact", alsoClinic })];
 }
 
 // Returns an error message, or null when the rows are fine to send.
@@ -75,13 +77,23 @@ export function validateReminderRows(rows: ReminderRow[], hasReference: boolean)
 }
 
 export function toReminderInputs(rows: ReminderRow[]): ReminderInput[] {
-    return rows.map((r) => ({
-        ...(r.when === "exact"
-            ? { at: new Date(r.at).toISOString() }
-            : { minutesBefore: Number(r.when) }),
-        channels: r.channels,
-        ...(r.message.trim() ? { message: r.message.trim() } : {}),
-    }));
+    return rows.flatMap((r): ReminderInput[] => {
+        const timing =
+            r.when === "exact"
+                ? { at: new Date(r.at).toISOString() }
+                : { minutesBefore: Number(r.when) };
+
+        const forOwner: ReminderInput = {
+            ...timing,
+            channels: r.channels,
+            ...(r.message.trim() ? { message: r.message.trim() } : {}),
+        };
+        if (!r.alsoClinic) return [forOwner];
+
+        // The clinic's copy uses the same timing and channels, but never the owner's custom text
+        const forClinic: ReminderInput = { ...timing, channels: r.channels, audience: "clinic" };
+        return [forOwner, forClinic];
+    });
 }
 
 function nowLocalInput(): string {
@@ -124,6 +136,8 @@ interface ReminderPickerProps {
     presets?: boolean;               // false for standalone reminders with nothing to count back from
     locked?: boolean;                // plan doesn't include reminders
     disabled?: boolean;
+    defaultMessage?: string;         // the clinic's default message, shown as the placeholder
+    allowClinicCopy?: boolean;       // show the "also remind the clinic" toggle
 }
 
 export default function ReminderPicker({
@@ -135,6 +149,8 @@ export default function ReminderPicker({
     presets = true,
     locked = false,
     disabled = false,
+    defaultMessage = "",
+    allowClinicCopy = false,
 }: Readonly<ReminderPickerProps>) {
     if (locked) {
         return (
@@ -154,7 +170,10 @@ export default function ReminderPicker({
     }
 
     function add() {
-        onChange([...value, newReminderRow({ when: presets ? "1440" : "exact" })]);
+        onChange([
+            ...value,
+            newReminderRow({ when: presets ? "1440" : "exact", alsoClinic: allowClinicCopy }),
+        ]);
     }
 
     function toggleChannel(row: ReminderRow, channel: ReminderChannel) {
@@ -233,6 +252,19 @@ export default function ReminderPicker({
                             })}
                         </div>
 
+                        {allowClinicCopy && (
+                            <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={row.alsoClinic}
+                                    onChange={(e) => update(row.id, { alsoClinic: e.target.checked })}
+                                    disabled={disabled}
+                                />
+                                Also remind the clinic
+                                <span className="text-gray-400">(uses 1 more reminder)</span>
+                            </label>
+                        )}
+
                         <div>
                             <input
                                 type="text"
@@ -240,14 +272,22 @@ export default function ReminderPicker({
                                 maxLength={MAX_REMINDER_MESSAGE}
                                 onChange={(e) => update(row.id, { message: e.target.value })}
                                 disabled={disabled}
-                                placeholder="Custom message (optional, otherwise we write it)"
+                                placeholder={
+                                    defaultMessage
+                                        ? `Default: ${defaultMessage}`
+                                        : "Custom message (optional, otherwise we write it)"
+                                }
                                 className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm text-sec-clr placeholder:text-gray-400 focus:outline-none focus:border-acc-clr transition-colors"
                             />
-                            {row.message.length > 0 && (
+                            {row.message.length > 0 ? (
                                 <p className="text-[11px] text-gray-400 mt-1 text-right">
                                     {row.message.length}/{MAX_REMINDER_MESSAGE}
                                 </p>
-                            )}
+                            ) : defaultMessage ? (
+                                <p className="text-[11px] text-gray-400 mt-1">
+                                    Leave blank to use your clinic&apos;s default message.
+                                </p>
+                            ) : null}
                         </div>
 
                         {preview && (

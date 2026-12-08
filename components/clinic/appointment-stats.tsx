@@ -138,7 +138,7 @@ export default function AppointmentStats() {
             <StatCard
                 icon={<Users size={20} className="text-green-600" />}
                 iconBg="bg-green-100"
-                label="TOTAL PATIENTS"
+                label="TOTAL VISITS"
                 value={stats.total}
                 trend={stats.weekChange}
             />

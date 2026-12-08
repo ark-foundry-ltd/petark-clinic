@@ -267,3 +267,38 @@ export async function updateHealthProfile(
         throw error;
     }
 }
+
+// ─── Edit patient details (only changed fields are sent) ───────────────────
+
+export interface UpdatePatientPayload {
+    registrationNo?: string;
+    petName?: string;
+    species?: string;
+    breed?: string;
+    color?: string;
+    gender?: "male" | "female" | "";
+    age?: number | null;
+    ageUnit?: "years" | "months";
+    weight?: number | null;
+    weightUnit?: "kg" | "lbs";
+    // Owner details: only editable while the owner has no PetArk account
+    fullname?: string;
+    phoneNumber?: string;
+    email?: string;
+}
+
+export async function updatePatient(
+    clinicPatientId: string,
+    payload: UpdatePatientPayload
+): Promise<void> {
+    try {
+        await api.patch(`/patients/${clinicPatientId}`, payload);
+    } catch (error) {
+        if (error instanceof AxiosError) {
+            console.error("Error updating patient:", error.response?.data || error.message);
+        } else {
+            console.error("Error updating patient:", error);
+        }
+        throw error;
+    }
+}

@@ -58,6 +58,7 @@ export interface User {
     daysOpen: string[];
     staff: StaffMember[];
     subscription: Subscription;
+    defaultReminderMessage?: string;
     registration?: {
         enabled: boolean;
         fee: number;
@@ -93,6 +94,7 @@ export interface StaffProfile {
     clinicRegistrationFee: number;
     clinicRegistrationEnabled: boolean;
     clinicServicesProvided: ClinicService[];
+    clinicDefaultReminderMessage?: string;
 }
 
 export type MeResponse =
@@ -193,15 +195,17 @@ export interface UpdateServicesPayload {
     daysOpen?: string[];
     pricing?: PricingEntry[];
     registration?: RegistrationSettings;
+    defaultReminderMessage?: string;
 }
 
 export async function updateServices(payload: UpdateServicesPayload): Promise<Partial<User>> {
     try {
         const response = await api.patch("/clinic/services", payload);
 
+        const { phone: _phone, ...rest } = payload;
         return {
-            ...payload,
-            ...response.data.data
+            ...rest,
+            ...response.data.data,
         } as Partial<User>;
     } catch (error) {
         if (error instanceof AxiosError) {
