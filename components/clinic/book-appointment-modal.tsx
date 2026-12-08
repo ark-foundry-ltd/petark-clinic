@@ -11,7 +11,7 @@ import {
     type ClinicDayAvailability,
 } from "@/lib/appointment";
 import { searchClinicPatients, type ClinicPatientRecord } from "@/lib/clinic-patient";
-import { getMe, getPlanInfo, isClinicResponse } from "@/lib/user";
+import { getMe, getPlanInfo } from "@/lib/user";
 import ReminderPicker, {
     defaultReminderRows,
     toReminderInputs,
@@ -70,7 +70,6 @@ export default function BookAppointmentModal({
     const [notes, setNotes] = useState("");
     const [reminderRows, setReminderRows] = useState<ReminderRow[]>([]);
     const [remindersLocked, setRemindersLocked] = useState(false);
-    const [defaultMessage, setDefaultMessage] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
     const minDate = todayDateStr();
@@ -90,7 +89,6 @@ export default function BookAppointmentModal({
         setNotes("");
         setReminderRows(defaultReminderRows(true, true)); // the clinic gets a copy of each reminder by default
         setRemindersLocked(false);
-        setDefaultMessage("");
 
         let cancelled = false;
         getMe()
@@ -99,11 +97,6 @@ export default function BookAppointmentModal({
                 if (cancelled || !me) return;
                 const { plan, status } = getPlanInfo(me);
                 setRemindersLocked(plan === "free" || status !== "active");
-                setDefaultMessage(
-                    isClinicResponse(me)
-                        ? me.clinic.defaultReminderMessage ?? ""
-                        : me.profile.clinicDefaultReminderMessage ?? ""
-                );
             });
         return () => { cancelled = true; };
     }, [isOpen, initialPatient]);
@@ -459,7 +452,6 @@ export default function BookAppointmentModal({
                                     referenceLabel="appointment"
                                     locked={remindersLocked}
                                     disabled={submitting}
-                                    defaultMessage={defaultMessage}
                                     allowClinicCopy
                                 />
                             </div>

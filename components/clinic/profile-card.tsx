@@ -285,13 +285,13 @@ export default function ProfileCard() {
                             {" - "}
                             {profile.trial?.endsAt ? new Date(profile.trial.endsAt).toLocaleDateString() : "-"}
                         </InfoRow>
-                        <div className="sm:col-span-2">
+                        {/* <div className="sm:col-span-2">
                             <InfoRow icon={MessageSquare} label="Default reminder message">
                                 {profile.defaultReminderMessage || (
                                     <span className="text-gray-400 font-normal">Not set. PetArk&apos;s standard wording is used.</span>
                                 )}
                             </InfoRow>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </div>

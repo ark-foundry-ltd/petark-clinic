@@ -272,22 +272,14 @@ export default function ReminderPicker({
                                 maxLength={MAX_REMINDER_MESSAGE}
                                 onChange={(e) => update(row.id, { message: e.target.value })}
                                 disabled={disabled}
-                                placeholder={
-                                    defaultMessage
-                                        ? `Default: ${defaultMessage}`
-                                        : "Custom message (optional, otherwise we write it)"
-                                }
+                                placeholder="Custom message (optional, otherwise we write it)"
                                 className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm text-sec-clr placeholder:text-gray-400 focus:outline-none focus:border-acc-clr transition-colors"
                             />
-                            {row.message.length > 0 ? (
+                            {row.message.length > 0 && (
                                 <p className="text-[11px] text-gray-400 mt-1 text-right">
                                     {row.message.length}/{MAX_REMINDER_MESSAGE}
                                 </p>
-                            ) : defaultMessage ? (
-                                <p className="text-[11px] text-gray-400 mt-1">
-                                    Leave blank to use your clinic&apos;s default message.
-                                </p>
-                            ) : null}
+                            )}
                         </div>
 
                         {preview && (

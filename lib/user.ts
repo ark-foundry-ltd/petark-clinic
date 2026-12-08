@@ -58,7 +58,7 @@ export interface User {
     daysOpen: string[];
     staff: StaffMember[];
     subscription: Subscription;
-    defaultReminderMessage?: string;
+    // defaultReminderMessage?: string;
     registration?: {
         enabled: boolean;
         fee: number;
@@ -195,7 +195,7 @@ export interface UpdateServicesPayload {
     daysOpen?: string[];
     pricing?: PricingEntry[];
     registration?: RegistrationSettings;
-    defaultReminderMessage?: string;
+    // defaultReminderMessage?: string;
 }
 
 export async function updateServices(payload: UpdateServicesPayload): Promise<Partial<User>> {

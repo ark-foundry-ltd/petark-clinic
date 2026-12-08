@@ -68,16 +68,16 @@ export default function UpdateServices({ profile, onSuccess }: Readonly<UpdateSe
         profile.registration?.fee !== undefined ? String(profile.registration.fee) : ""
     );
 
-    const [defaultReminderMessage, setDefaultReminderMessage] = useState(
-        profile.defaultReminderMessage ?? ""
-    );
+    // const [defaultReminderMessage, setDefaultReminderMessage] = useState(
+    //     profile.defaultReminderMessage ?? ""
+    // );
 
-    const messagePreview = defaultReminderMessage.trim()
-        ? `PetArk: ${defaultReminderMessage
-          .replace(/\{pet\}/gi, "Bella")
-          .replace(/\{clinic\}/gi, profile.clinicName)
-          .replace(/\{date\}/gi, "Dec 12, 2026, 10:00 AM")}`
-        : null;
+    // const messagePreview = defaultReminderMessage.trim()
+    //     ? `PetArk: ${defaultReminderMessage
+    //       .replace(/\{pet\}/gi, "Bella")
+    //       .replace(/\{clinic\}/gi, profile.clinicName)
+    //       .replace(/\{date\}/gi, "Dec 12, 2026, 10:00 AM")}`
+    //     : null;
 
     const toggleDay = (day: string) => {
         setDaysOpen((prev) =>
@@ -143,7 +143,7 @@ const buildPayload = (): UpdateServicesPayload => {
     };
 
     // Always sent: an empty box clears it and PetArk's standard wording is used again
-    payload.defaultReminderMessage = defaultReminderMessage.trim();
+    // payload.defaultReminderMessage = defaultReminderMessage.trim();
 
     return payload;
 };
@@ -281,32 +281,6 @@ const handleSubmit = async () => {
 </div>
 
                     {/* Default reminder message */}
-<div>
-    <h3 className="font-semibold text-sec-clr mb-1">Default reminder message</h3>
-    <p className="text-xs text-gray-500 mb-3">
-        Sent to owners on every reminder where you don&apos;t type a custom message.
-        Leave empty to use PetArk&apos;s standard wording.
-    </p>
-    <textarea
-        value={defaultReminderMessage}
-        onChange={(e) => setDefaultReminderMessage(e.target.value)}
-        maxLength={MAX_REMINDER_MESSAGE}
-        rows={2}
-        placeholder="e.g. Reminder: {pet} is booked at {clinic} on {date}. See you then!"
-        className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full resize-none"
-    />
-    <div className="flex items-center justify-between mt-1 gap-3">
-        <p className="text-[11px] text-gray-400">
-            Use {"{pet}"}, {"{clinic}"} and {"{date}"} and we fill them in for each appointment.
-        </p>
-        <p className="text-[11px] text-gray-400 shrink-0">
-            {defaultReminderMessage.length}/{MAX_REMINDER_MESSAGE}
-        </p>
-    </div>
-    {messagePreview && (
-        <p className="text-xs text-gray-500 mt-2">Preview: {messagePreview}</p>
-    )}
-</div>
 
                     {/* Business Hours */}
                     <div>
