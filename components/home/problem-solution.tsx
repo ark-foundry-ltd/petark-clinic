@@ -1,9 +1,14 @@
-import { CalendarClock, Check, FolderOpen, PackageSearch, X } from "lucide-react";
+import { CalendarClock, Check, FolderOpen, PackageSearch, X, ArrowLeftRight } from "lucide-react";
 
 const items = [
   { icon: FolderOpen, problem: "Patient files are scattered.", solution: "Keep patient profiles, medical histories, clinical visits, treatments, vaccinations and available lab results organized digitally." },
   { icon: CalendarClock, problem: "Appointments and follow-ups are easy to forget.", solution: "Organize appointment requests, confirmations, schedules, treatment reminders and follow-up dates in one place." },
   { icon: PackageSearch, problem: "You don't always know what is running low or expiring.", solution: "Track inventory quantities, batches and expiry dates, and identify stock that needs attention." },
+  {
+    icon: ArrowLeftRight,
+    problem: "Referring a patient means manually sharing its medical records.",
+    solution: "Refer patients to other clinics with their medical history, clinical notes, treatments and relevant reports securely accessible to the receiving clinic."
+  }
 ];
 
 export default function ProblemSolution() {
@@ -12,7 +17,7 @@ export default function ProblemSolution() {
       <h2 className="mx-auto max-w-2xl text-center text-3xl font-extrabold tracking-tight text-[#333333] sm:text-4xl pry-ff">
         Less time chasing records. More time caring for animals.
       </h2>
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
+      <div className="mt-10 grid gap-5 md:grid-cols-2">
         {items.map(({ icon: Icon, problem, solution }) => (
           <article key={problem} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="bg-slate-50 p-6">
