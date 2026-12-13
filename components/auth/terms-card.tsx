@@ -1,4 +1,6 @@
-import LegalCard, { type LegalSection } from "./legal-card";
+// components/auth/terms-card.tsx
+
+import LegalCard, { type LegalSection, type LegalBackLink } from "./legal-card";
 
 const intro = [
   "These Terms of Service govern the use of PetArk by veterinary clinics and their authorised users. PetArk is operated by Ark Foundry Ltd (“PetArk”, “we”, “us” or “our”).",
@@ -48,11 +50,7 @@ const sections: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Veterinarians remain responsible for examining patients, interpreting findings, confirming diagnoses, ordering and interpreting tests, prescribing treatments, and determining appropriate care.",
-      },
-      {
-        type: "p",
-        text: "Where AI-assisted features are available, their outputs are informational suggestions and may be incomplete or inaccurate. They must be reviewed by a qualified professional before being relied upon. PetArk does not guarantee a particular clinical outcome.",
+        text: "Veterinarians remain responsible for examining patients, interpreting findings, confirming diagnoses, ordering and interpreting tests, prescribing treatments, and determining appropriate care. Calculators, charts, and summaries in PetArk are aids only and must be checked by a qualified professional before being relied upon. PetArk does not guarantee a particular clinical outcome.",
       },
     ],
   },
@@ -197,14 +195,15 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function TermsCard() {
+export default function TermsCard({ backLink }: { backLink?: LegalBackLink | null }) {
   return (
     <LegalCard
       title="Terms of Service for Veterinary Clinics"
       effectiveDate="19 October 2026"
       intro={intro}
       sections={sections}
-      related={{ href: "/privacy", label: "Privacy Policy" }}
+      related={{ href: "/privacy-policy", label: "Privacy Policy" }}
+      backLink={backLink}
     />
   );
 }

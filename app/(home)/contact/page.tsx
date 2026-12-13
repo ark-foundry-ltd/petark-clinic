@@ -1,63 +1,84 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft, Building2, GitBranch, GraduationCap, Landmark, Mail } from "lucide-react";
+import { Building2, Mail, MapPin } from "lucide-react";
+import Navbar from "@/components/home/navbar";
+import Footer from "@/components/home/footer";
 import ContactForm from "@/components/home/contact-form";
 
 export const metadata: Metadata = {
-  title: "Contact us | PetArk",
-  description: "Talk to the PetArk team about Enterprise plans, multi-branch clinics and hospitals.",
+  title: "Contact PetArk | Enterprise and Multi-Branch Veterinary Clinics",
+  description:
+    "Talk to the PetArk team about Enterprise plans, multi-branch clinics, switching from paper or Excel, or getting set up.",
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Contact PetArk",
+    description: "Talk to us about Enterprise plans and multi-branch clinics.",
+    url: "https://usepetark.com/contact",
+    siteName: "PetArk",
+    type: "website",
+  },
 };
 
-const fits = [
-  { icon: GitBranch, text: "Multi-branch clinic groups" },
-  { icon: Landmark, text: "State and government hospitals" },
-  { icon: GraduationCap, text: "Veterinary teaching hospitals" },
-  { icon: Building2, text: "Large private practices" },
+const details = [
+  {
+    icon: Building2,
+    title: "Enterprise and multi-branch",
+    text: "Running several locations or need something tailored? Tell us how your clinic works and we will shape the setup around it.",
+  },
+  {
+    icon: Mail,
+    title: "Email",
+    text: "hello@usepetark.com",
+    href: "mailto:hello@usepetark.com",
+  },
+  {
+    icon: MapPin,
+    title: "Office",
+    text: "15 Edinco Avenue by NDDC pipeline, Eneka, Port Harcourt, Rivers State",
+  },
 ];
 
 export default function ContactPage() {
   return (
-    <main className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
-      <Link href="/" className="pry-ff inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-green-500">
-        <ArrowLeft size={15} /> Back to home
-      </Link>
+    <main className="min-h-screen bg-pry-clr font-sans text-[#333333]">
+      <Navbar />
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-5 lg:gap-14">
-        {/* Left: context */}
-        <div className="lg:col-span-2">
-          <h1 className="sec-ff text-3xl font-extrabold tracking-tight text-[#333333] sm:text-4xl">Let&apos;s talk about your clinic.</h1>
-          <p className="pry-ff mt-4 text-slate-500">
-            Tell us about your practice and what you need. We&apos;ll reply with a plan that fits, usually within one business day.
+      <section className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+        <div className="max-w-2xl">
+          <h1 className="sec-ff text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Let us talk about your clinic
+          </h1>
+          <p className="pry-ff mt-3 text-slate-600">
+            Questions about Enterprise, switching from paper or Excel, or getting set up? Send us a message and a real
+            person will reply.
           </p>
-
-          <div className="mt-8">
-            <p className="sec-ff text-sm font-bold text-slate-800">Enterprise is a good fit for</p>
-            <ul className="mt-3 space-y-3">
-              {fits.map(({ icon: Icon, text }) => (
-                <li key={text} className="pry-ff flex items-center gap-3 text-sm font-medium text-slate-700">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#D7F9E5] text-[#319C5A]"><Icon size={17} /></span>
-                  {text}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
-            <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#D7F9E5] text-[#319C5A]"><Mail size={17} /></span>
-              <div className="min-w-0">
-                <p className="pry-ff text-xs font-medium text-slate-500">Prefer email?</p>
-                <a href="mailto:hello@usepetark.com" className="sec-ff block truncate text-sm font-bold text-slate-900 hover:text-[#319C5A]">hello@usepetark.com</a>
-              </div>
-            </div>
-          </div>
         </div>
 
-        {/* Right: form */}
-        <div className="lg:col-span-3">
+        <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
+          <ul className="space-y-6">
+            {details.map(({ icon: Icon, title, text, href }) => (
+              <li key={title} className="flex gap-4">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-50 text-[#319C5A]">
+                  <Icon size={19} />
+                </span>
+                <div>
+                  <h2 className="sec-ff font-bold text-slate-900">{title}</h2>
+                  {href ? (
+                    <a href={href} className="pry-ff mt-1 block text-sm text-[#319C5A] hover:underline">
+                      {text}
+                    </a>
+                  ) : (
+                    <p className="pry-ff mt-1 text-sm leading-relaxed text-slate-600">{text}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+
           <ContactForm />
         </div>
-      </div>
+      </section>
+
+      <Footer />
     </main>
   );
 }

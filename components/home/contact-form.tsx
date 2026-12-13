@@ -66,7 +66,7 @@ export default function ContactForm() {
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#D7F9E5] text-[#319C5A]"><CheckCircle2 size={24} /></span>
         <h2 className="sec-ff mt-5 text-xl font-extrabold text-slate-900">Your email is ready to send</h2>
         <p className="pry-ff mx-auto mt-2 max-w-sm text-sm text-slate-500">
-          We opened a message to {CONTACT_EMAIL} in your email app. Press send there and we&apos;ll get back to you.
+          We opened a message to {CONTACT_EMAIL} {" "} in your email app. Press send there and we&apos;ll get back to you.
         </p>
         <p className="pry-ff mx-auto mt-2 max-w-sm text-sm text-slate-500">
           Nothing opened? Email us directly at{" "}
@@ -83,7 +83,7 @@ export default function ContactForm() {
     <form onSubmit={handleSubmit} noValidate className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Your name" required value={form.name} onChange={set("name")} error={errors.name} autoComplete="name" />
-        <Field label="Clinic or organisation" required value={form.organisation} onChange={set("organisation")} error={errors.organisation} autoComplete="organization" />
+        <Field label="Clinic or organization" required value={form.organisation} onChange={set("organisation")} error={errors.organisation} autoComplete="organization" />
         <Field label="Email" type="email" required value={form.email} onChange={set("email")} error={errors.email} autoComplete="email" />
         <Field label="Phone" type="tel" hint="Optional" value={form.phone} onChange={set("phone")} autoComplete="tel" />
       </div>

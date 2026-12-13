@@ -1,9 +1,16 @@
+// components/auth/legal-card.tsx
+
 import Link from "next/link";
 
 export type LegalBlock =
   | { type: "p"; text: string }
   | { type: "list"; items: { label: string; text: string }[] }
   | { type: "contact"; name: string; lines: { label: string; value: string; href?: string }[] };
+
+export type LegalBackLink = {
+  href: string;
+  label: string;
+};
 
 export interface LegalSection {
   id: string;
@@ -16,7 +23,12 @@ interface LegalCardProps {
   effectiveDate: string;
   intro: string[];
   sections: LegalSection[];
-  related: { href: string; label: string };
+  related: {
+    href: string;
+    label: string;
+  };
+  /** Pass null to hide the back link (used on the public pages). */
+  backLink?: LegalBackLink | null;
 }
 
 export default function LegalCard({
@@ -25,28 +37,31 @@ export default function LegalCard({
   intro,
   sections,
   related,
+  backLink = { href: "/signup", label: "Back to PetArk" },
 }: Readonly<LegalCardProps>) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:py-16 sec-ff">
       <header className="mb-10 max-w-3xl">
-        <Link
-          href="/signup"
-          className="text-sm font-sec-ff text-neutral-600 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-acc-clr"
+        {backLink && (
+          <Link
+            href={backLink.href}
+            className="text-sm font-sec-ff text-neutral-600 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-acc-clr"
+          >
+            {backLink.label}
+          </Link>
+        )}
+        <h1
+          className={`${backLink ? "mt-4" : ""} font-pry-ff text-3xl font-semibold text-acc-clr sm:text-4xl`}
         >
-          Back to PetArk
-        </Link>
-        <h1 className="mt-4 font-pry-ff text-3xl font-semibold text-acc-clr sm:text-4xl">
           {title}
         </h1>
-        <p className="mt-2 font-sec-ff text-sm text-neutral-600">
-          Effective {effectiveDate}
-        </p>
+        <p className="mt-2 font-sec-ff text-sm text-neutral-600">Effective {effectiveDate}</p>
       </header>
 
       <div className="grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav
           aria-label="Sections"
-          className="hidden lg:block lg:sticky lg:top-8 lg:self-start"
+          className="hidden lg:block lg:sticky lg:top-24 lg:self-start"
         >
           <ol className="space-y-2 border-l border-neutral-200 pl-4 font-sec-ff text-sm">
             {sections.map((section, i) => (
@@ -73,7 +88,7 @@ export default function LegalCard({
             <section
               key={section.id}
               id={section.id}
-              className="scroll-mt-8 border-b border-neutral-200 py-8 last:border-b-0 last:pb-0"
+              className="scroll-mt-24 border-b border-neutral-200 py-8 last:border-b-0 last:pb-0"
             >
               <h2 className="font-pry-ff text-xl font-semibold text-acc-clr">
                 {i + 1}. {section.title}
@@ -96,10 +111,7 @@ export default function LegalCard({
                     );
                   }
                   return (
-                    <address
-                      key={j}
-                      className="rounded-xl bg-bg-clr p-4 not-italic"
-                    >
+                    <address key={j} className="rounded-xl bg-bg-clr p-4 not-italic">
                       <p className="font-semibold text-sec-clr">{block.name}</p>
                       {block.lines.map((line) => (
                         <p key={line.label}>

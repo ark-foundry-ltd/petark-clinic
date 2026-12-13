@@ -1,4 +1,6 @@
-import LegalCard, { type LegalSection } from "./legal-card";
+// components/auth/privacy-card.tsx
+
+import LegalCard, { type LegalSection, type LegalBackLink } from "./legal-card";
 
 const intro = [
   "PetArk is operated by Ark Foundry Ltd (“PetArk”, “we”, “us” or “our”). This Privacy Policy explains how we collect, use, store, and disclose information when veterinary clinics and their authorised users use PetArk.",
@@ -250,7 +252,7 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function PrivacyCard() {
+export default function PrivacyCard({ backLink }: { backLink?: LegalBackLink | null }) {
   return (
     <LegalCard
       title="Privacy Policy for Veterinary Clinics"
@@ -258,6 +260,7 @@ export default function PrivacyCard() {
       intro={intro}
       sections={sections}
       related={{ href: "/terms", label: "Terms of Service" }}
+      backLink={backLink}
     />
   );
 }
