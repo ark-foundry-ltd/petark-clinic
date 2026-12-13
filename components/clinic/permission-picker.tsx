@@ -15,18 +15,16 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     label: "Clinic-level",
     permissions: [
       { value: "view_reports", label: "View reports" },
-      { value: "manage_services", label: "Manage services" },
-      { value: "manage_notifications", label: "Manage notifications" },
       { value: "view_all_patients", label: "View all patients" },
       { value: "view_all_visits", label: "View all visits" },
-      { value: "view_own_clinic_data", label: "View own clinic data" },
     ],
   },
   {
     label: "Appointments & check-in",
     permissions: [
       { value: "manage_appointments", label: "Manage appointments" },
-      { value: "checkin_patients", label: "Check in patients" },
+      { value: "manage_vaccinations", label: "Manage Vaccinations" },
+      { value: "view_vaccinations", label: "View Vaccinations" },
     ],
   },
   {
@@ -42,10 +40,8 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     label: "Clinical actions",
     permissions: [
       { value: "record_vitals", label: "Record vitals" },
-      { value: "add_diagnosis", label: "Add diagnosis" },
-      { value: "prescribe_medication", label: "Prescribe medication" },
-      { value: "create_treatment_plan", label: "Create treatment plans" },
-      { value: "create_followup", label: "Create follow-ups" },
+      { value: "view_treatments", label: "View Treatments" },
+      { value: "manage_treatments", label: "Manage Treatments" }
     ],
   },
   {
