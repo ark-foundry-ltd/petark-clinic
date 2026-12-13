@@ -117,7 +117,7 @@ export async function getVisitLabResults(visitId: string): Promise<LabResultsOut
 
         // Plan doesn't include lab results: a locked state, not an error
         if (body.locked) {
-            return { locked: true, requiredPlan: body.requiredPlan ?? "standard" };
+            return { locked: true, requiredPlan: body.requiredPlan ?? "starter" };
         }
 
         if (!body.data) {
@@ -140,7 +140,7 @@ export async function getPetLabResults(petId: string): Promise<LabResultsOutcome
         const body = response.data;
 
         if (body.locked) {
-            return { locked: true, requiredPlan: body.requiredPlan ?? "standard" };
+            return { locked: true, requiredPlan: body.requiredPlan ?? "starter" };
         }
         if (!body.data) {
             throw new Error("Lab results are unavailable right now");

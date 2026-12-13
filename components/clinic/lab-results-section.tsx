@@ -82,7 +82,7 @@ export default function LabResultsSection({ visitId, petId }: Readonly<LabResult
             <LockedFeature
                 title="Lab Results"
                 description="Order tests and record results alongside each visit."
-                requiredPlan="Standard"
+                requiredPlan="Starter"
                 preview="list"
             />
         );

@@ -2,9 +2,10 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { X, Loader2, PawPrint, Pencil, Stethoscope, Droplet } from "lucide-react";
+import { X, Loader2, PawPrint, Stethoscope, Droplet } from "lucide-react";
+import { toast } from "sonner";
 import { getClinicPatientById, type ClinicPatientRecord, type HealthProfile } from "@/lib/clinic-patient";
-import UpdateHealthProfile from "./update-health-profile";
+import EditPatientModal from "./edit-patient-modal";
 
 interface PatientDetailsModalProps {
     clinicPatientId: string;
@@ -102,7 +103,6 @@ export default function PatientDetailsModal({
     const [patient, setPatient] = useState<ClinicPatientRecord | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [editingHealth, setEditingHealth] = useState(false);
 
     // Lock background scroll + close on Escape
     useEffect(() => {
@@ -135,6 +135,14 @@ export default function PatientDetailsModal({
         };
     }, [clinicPatientId]);
 
+    const refresh = async () => {
+        try {
+            setPatient(await getClinicPatientById(clinicPatientId));
+        } catch {
+            toast.error("Saved, but couldn't refresh. Please reopen the patient.");
+        }
+    };
+
     const pet = patient?.pet;
 
     return (
@@ -166,14 +174,17 @@ export default function PatientDetailsModal({
                             )}
                         </div>
                     </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close"
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-sec-clr hover:bg-gray-50 transition-colors"
-                    >
-                        <X size={18} />
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                        {patient && <EditPatientModal patient={patient} onSaved={refresh} />}
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Close"
+                            className="p-1.5 rounded-lg text-gray-400 hover:text-sec-clr hover:bg-gray-50 transition-colors"
+                        >
+                            <X size={18} />
+                        </button>
+                    </div>
                 </div>
 
                 {/* Body */}
@@ -232,33 +243,8 @@ export default function PatientDetailsModal({
                                 </dl>
                             </Section>
 
-                            <Section
-                                title="Health profile"
-                                action={
-                                    !editingHealth && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setEditingHealth(true)}
-                                            className="flex items-center gap-1.5 text-xs font-medium text-acc-clr hover:opacity-80 transition"
-                                        >
-                                            <Pencil size={13} /> Edit
-                                        </button>
-                                    )
-                                }
-                            >
-                                {editingHealth ? (
-                                    <UpdateHealthProfile
-                                        clinicPatientId={patient._id}
-                                        initial={patient.healthProfile}
-                                        onSaved={(hp) => {
-                                            setPatient({ ...patient, healthProfile: hp });
-                                            setEditingHealth(false);
-                                        }}
-                                        onCancel={() => setEditingHealth(false)}
-                                    />
-                                ) : (
-                                    <HealthView hp={patient.healthProfile} />
-                                )}
+                            <Section title="Health profile">
+                                <HealthView hp={patient.healthProfile} />
                             </Section>
                         </>
                     )}

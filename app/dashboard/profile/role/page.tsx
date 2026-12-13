@@ -30,6 +30,7 @@ const ROLE_PERMISSIONS: Record<string, { label: string; permissions: string[] }>
       "manage_treatments",
       // Clinical
       "view_patients",
+      "edit_patient",
       "view_pet_history",
       "record_vitals",
       // Referrals
@@ -58,6 +59,7 @@ const ROLE_PERMISSIONS: Record<string, { label: string; permissions: string[] }>
     label: "Vet",
     permissions: [
       "view_patients",
+      "edit_patient",
       "view_pet_history",
       "view_all_visits",
       "create_visit",
@@ -85,6 +87,7 @@ const ROLE_PERMISSIONS: Record<string, { label: string; permissions: string[] }>
       "view_vaccinations",
       "view_treatments",
       "view_patients",
+      "edit_patient",
       "record_basic_info",
       "view_basic_pet_info",
       "generate_invoice",

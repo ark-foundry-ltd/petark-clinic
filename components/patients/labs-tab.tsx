@@ -107,7 +107,7 @@ export default function LabsTab({ petId }: Readonly<{ petId: string }>) {
             <LockedFeature
                 title="Lab Results"
                 description="Order tests and record results alongside each visit."
-                requiredPlan="Standard"
+                requiredPlan="Starter"
                 preview="list"
             />
         );

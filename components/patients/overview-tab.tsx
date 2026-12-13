@@ -1,20 +1,30 @@
 "use client";
 
-import { useState } from "react";
-import { Pencil } from "lucide-react";
-import type { ClinicPatientRecord } from "@/lib/clinic-patient";
-import UpdateHealthProfile from "@/components/clinic/update-health-profile";
+import { toast } from "sonner";
+import { getClinicPatientById, type ClinicPatientRecord } from "@/lib/clinic-patient";
+import EditPatientModal from "@/components/clinic/edit-patient-modal";
 import { InfoRow, Section, HealthView } from "@/components/patients/info-blocks";
 
 export default function OverviewTab({
     patient,
     onChange,
 }: Readonly<{ patient: ClinicPatientRecord; onChange: (p: ClinicPatientRecord) => void }>) {
-    const [editing, setEditing] = useState(false);
     const { pet } = patient;
+
+    const refresh = async () => {
+        try {
+            onChange(await getClinicPatientById(patient._id));
+        } catch {
+            toast.error("Saved, but couldn't refresh. Please reopen the patient.");
+        }
+    };
 
     return (
         <div className="space-y-8">
+            <div className="flex justify-end">
+                <EditPatientModal patient={patient} onSaved={refresh} />
+            </div>
+
             {/* Pet and owner sit side by side on large screens */}
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-0 lg:divide-x lg:divide-gray-100">
                 <div className="lg:pr-8">
@@ -72,33 +82,8 @@ export default function OverviewTab({
             </div>
 
             <div className="border-t border-gray-100 pt-8">
-                <Section
-                    title="Health profile"
-                    action={
-                        !editing && (
-                            <button
-                                type="button"
-                                onClick={() => setEditing(true)}
-                                className="inline-flex items-center gap-1.5 text-xs font-medium text-sec-clr bg-gray-100 hover:bg-gray-200 rounded-lg px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc-clr"
-                            >
-                                <Pencil size={13} /> Edit profile
-                            </button>
-                        )
-                    }
-                >
-                    {editing ? (
-                        <UpdateHealthProfile
-                            clinicPatientId={patient._id}
-                            initial={patient.healthProfile}
-                            onSaved={(hp) => {
-                                onChange({ ...patient, healthProfile: hp });
-                                setEditing(false);
-                            }}
-                            onCancel={() => setEditing(false)}
-                        />
-                    ) : (
-                        <HealthView hp={patient.healthProfile} />
-                    )}
+                <Section title="Health profile">
+                    <HealthView hp={patient.healthProfile} />
                 </Section>
             </div>
         </div>

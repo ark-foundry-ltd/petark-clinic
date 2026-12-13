@@ -69,6 +69,8 @@ export interface ClinicPatientRecord {
     // Optional: patients registered before this feature have no healthProfile
     healthProfile?: HealthProfile;
     registeredAt?: string;
+    // Only on the single-patient endpoint: what this clinic is allowed to change
+    editable?: { owner: boolean; petIdentity: boolean };
 }
 
 // ─── Register: existing pet (petId), known owner + new pet (ownerId), ─────
