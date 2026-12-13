@@ -83,7 +83,7 @@ export default function Footer() {
       <div className="border-t border-white/10 sec-ff">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 py-5 text-xs text-slate-400 sm:flex-row">
           <p>© 2026 Ark Foundry Ltd.</p>
-          <p className="flex gap-4"><Link href="/privacy" className="hover:text-green-400">Privacy Policy</Link><Link href="/terms" className="hover:text-green-400">Terms of Service</Link></p>
+          <p className="flex gap-4"><Link href="/privacy-policy" className="hover:text-green-400">Privacy Policy</Link><Link href="/terms" className="hover:text-green-400">Terms of Service</Link></p>
         </div>
       </div>
     </footer>
