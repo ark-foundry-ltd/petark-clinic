@@ -39,14 +39,14 @@ export default function LabResultsSection({ visitId, petId }: Readonly<LabResult
     const { profile } = useAuthStore();
     const { plan, status } = getPlanInfo(profile);
 
-    // Matches the backend gate: Standard or above (cms_standard ranks the same),
+    // Matches the backend gate: Starter or above (cms_standard ranks the same),
     // and the subscription is active
-    const hasStandard = planAtLeast(plan, "standard") && status === "active";
+    const hasStarter = planAtLeast(plan, "starter") && status === "active";
 
     // Set when the server says "locked" even though the profile said Standard+
     // (e.g. the plan expired since the profile was loaded)
     const [serverLocked, setServerLocked] = useState(false);
-    const locked = !hasStandard || serverLocked;
+    const locked = !hasStarter || serverLocked
 
     const [labs, setLabs] = useState<LabResult[]>([]);
     const [loading, setLoading] = useState(true);
@@ -71,10 +71,10 @@ export default function LabResultsSection({ visitId, petId }: Readonly<LabResult
     }
 
     useEffect(() => {
-        if (!hasStandard) return; // Free/Starter never call the endpoint
+        if (!hasStarter) return; // Free/Starter never call the endpoint
         refresh();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [visitId, hasStandard]);
+    }, [visitId, hasStarter]);
 
     // ── Locked: faded list behind a lock, no error, no "Order test" button ──
     if (locked) {
