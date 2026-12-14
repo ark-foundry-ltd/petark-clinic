@@ -31,6 +31,7 @@ import Link from "next/link";
 import RescheduleAppointmentModal from "@/components/clinic/reschedule-appt-modal";
 import ReminderList from "@/components/reminders/reminder-list";
 import VaccinationTab from "@/components/clinic/vaccination-tab";
+import VisitCharges from "@/components/clinic/visit-charges";
 
 /* ------------------------------------------------------------------ */
 /* Status config                                                       */
@@ -500,6 +501,8 @@ export default function AppointmentDetails({
                                     <div className="mt-5">
                                         <CompleteVisitBtn
                                             visit={visit}
+                                            basePath={basePath}
+                                            routeId={appointmentId}
                                             onComplete={(updated) => setVisit(updated)}
                                         />
                                     </div>
@@ -533,6 +536,8 @@ export default function AppointmentDetails({
                                 )}
                             </section>
                         )}
+
+                        {visit && <VisitCharges visit={visit} onChange={setVisit} />}
 
                         {/* Reminders */}
                         <ReminderList

@@ -47,6 +47,7 @@ const ROLE_PERMISSIONS: Record<string, { label: string; permissions: string[] }>
       "delete_visit",
       // Billing
       "generate_invoice",
+      "manage_visit_charges",
       "confirm_payment",
       "access_pos",
       // Inventory
@@ -71,6 +72,7 @@ const ROLE_PERMISSIONS: Record<string, { label: string; permissions: string[] }>
       "view_treatments",
       "manage_treatments",
       "generate_invoice",
+      "manage_visit_charges",
       "confirm_payment",
       "create_referral",
       "respond_referral",
@@ -91,6 +93,7 @@ const ROLE_PERMISSIONS: Record<string, { label: string; permissions: string[] }>
       "record_basic_info",
       "view_basic_pet_info",
       "generate_invoice",
+      "manage_visit_charges",
       "confirm_payment",
       "view_referrals",
     ],

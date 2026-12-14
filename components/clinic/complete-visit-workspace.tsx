@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { completeVisit, getVisit, type Visit } from "@/lib/visit";
 import { useAuthStore } from "@/store/useStore";
 import { useRecordsBasePath } from "@/hooks/use-records-base-path";
+import VisitCharges from "@/components/clinic/visit-charges";
 
 /* ------------------------------------------------------------------ */
 /* Types and step config                                               */
@@ -368,7 +369,9 @@ export default function CompleteVisitWorkspace({
     const pet = visit.pet;
     const attendingVet = role === "vet" && profile && "fullname" in profile ? profile.fullname : null;
     const serviceLines = getServiceLines(visit);
-    const servicesTotal = getServicesTotal(visit);
+    const chargesTotal = visit.billing?.chargesTotal ?? 0;
+    // billing.total now includes other charges, so take them back out to get the services subtotal
+    const servicesTotal = visit.billing?.servicesTotal ?? Math.max(getServicesTotal(visit) - chargesTotal, 0);
     const hasSavedSubjective = savedForm.subjective.trim().length > 0;
     const showSubjectiveReadOnly =
         hasSavedSubjective && !editingSubjective && form.subjective === savedForm.subjective;
@@ -742,7 +745,7 @@ export default function CompleteVisitWorkspace({
                             </ul>
                             {servicesTotal > 0 && (
                                 <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
-                                    <span className="text-sm text-gray-600">Total</span>
+                                    <span className="text-sm text-gray-600">Service Total</span>
                                     <span className="text-base font-semibold text-sec-clr tabular-nums">
                                         ₦{servicesTotal.toLocaleString()}
                                     </span>
@@ -750,6 +753,7 @@ export default function CompleteVisitWorkspace({
                             )}
                         </section>
                     )}
+                    <VisitCharges visit={visit} onChange={setVisit} />
                 </aside>
             </div>
         </div>

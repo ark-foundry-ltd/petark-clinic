@@ -14,6 +14,7 @@ import TreatmentTimeline from "@/components/clinic/treatment-timeline";
 import MarkVisitPaidBtn from "@/components/clinic/mark-visit-paid-btn";
 import VaccinationTab from "@/components/clinic/vaccination-tab";
 import ReminderList from "@/components/reminders/reminder-list";
+import VisitCharges from "@/components/clinic/visit-charges";
 import {
     AlertCircle,
     Stethoscope,
@@ -591,6 +592,8 @@ export default function RecordDetails({ visitId, basePath }: Readonly<RecordDeta
                             </ul>
                         </Panel>
                     )}
+
+                    <VisitCharges visit={visit} onChange={setVisit} />
 
                     {visit.billing && (
                         <Panel title="Payment" icon={<CreditCard size={17} />}>

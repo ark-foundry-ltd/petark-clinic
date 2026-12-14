@@ -27,6 +27,17 @@ interface Vitals {
 
 interface Billing {
     total: number;
+    servicesTotal?: number;
+    chargesTotal?: number;
+}
+
+export interface VisitCharge {
+    _id: string;
+    description: string;
+    quantity: number;
+    unitPrice: number;
+    total: number;
+    addedAt?: string;
 }
 
 export type PaymentMethod = "cash" | "transfer" | "pos_card";
@@ -86,6 +97,7 @@ interface ApiVisitResponse {
     selectedServices?: ClinicService[];
     followUps: FollowUp[];
     billing: Billing;
+    otherCharges?: VisitCharge[];
     paymentStatus: "unpaid" | "paid";
     paymentMethod?: PaymentMethod;
     paidBy?: string;
@@ -379,4 +391,65 @@ export function getVisitTotal(visit: Visit | null | undefined): number {
         if (typeof s === "string") return sum;
         return sum + ((s as ClinicService).price ?? 0);
     }, 0);
+}
+
+// ─── Other charges ─────────────────────────────────────────────────────────
+
+export interface ChargeInput {
+    description: string;
+    quantity: number;
+    unitPrice: number;
+}
+
+export interface ChargesResult {
+    otherCharges: VisitCharge[];
+    billing: Visit["billing"];
+}
+
+export async function addVisitCharge(visitId: string, payload: ChargeInput): Promise<ChargesResult> {
+    try {
+        const response = await api.post<{ status: string; data: ChargesResult }>(
+            `/visit/${visitId}/charges`,
+            payload
+        );
+        return response.data.data;
+    } catch (error) {
+        if (axiosError.isAxiosError(error)) {
+            throw new Error(error.response?.data?.message || "Failed to add charge");
+        }
+        throw new Error("An unexpected error occurred while adding the charge");
+    }
+}
+
+export async function updateVisitCharge(
+    visitId: string,
+    chargeId: string,
+    payload: Partial<ChargeInput>
+): Promise<ChargesResult> {
+    try {
+        const response = await api.patch<{ status: string; data: ChargesResult }>(
+            `/visit/${visitId}/charges/${chargeId}`,
+            payload
+        );
+        return response.data.data;
+    } catch (error) {
+        if (axiosError.isAxiosError(error)) {
+            throw new Error(error.response?.data?.message || "Failed to update charge");
+        }
+        throw new Error("An unexpected error occurred while updating the charge");
+    }
+}
+
+export async function deleteVisitCharge(visitId: string, chargeId: string): Promise<ChargesResult> {
+    try {
+        const response = await api.delete<{ status: string; data: ChargesResult }>(
+            `/visit/${visitId}/charges/${chargeId}`
+        );
+        return response.data.data;
+    } catch (error) {
+        if (axiosError.isAxiosError(error)) {
+            throw new Error(error.response?.data?.message || "Failed to remove charge");
+        }
+        throw new Error("An unexpected error occurred while removing the charge");
+    }
 }
