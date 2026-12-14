@@ -22,7 +22,6 @@ const OVERVIEW_CARDS = [
 ];
 
 const LOCATION_RELEVANT_PERMISSIONS = [
-  "generate_invoice",
   "access_pos",
   "view_inventory",
   "manage_inventory",
