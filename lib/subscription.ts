@@ -68,25 +68,25 @@ interface PlanPricingEntry {
 
 export const PLAN_PRICING: Record<PurchasablePlan, PlanPricingEntry> = {
     starter: {
-        monthly: 15000,
-        annual: 150000,
+        monthly: 8500,
+        annual: 85000,
     },
     // CMS-only prices are placeholders: keep them identical to the backend planPricing.js
     cms_starter: {
-        monthly: 11000,
-        annual: 110000,
+        monthly: 5500,
+        annual: 55000,
     },
     standard: {
-        monthly: 30000,
-        annual: 300000,
+        monthly: 12500,
+        annual: 125000,
     },
     cms_standard: {
-        monthly: 21000,
-        annual: 210000,
+        monthly: 9500,
+        annual: 95000,
     },
     pro: {
-        monthly: 40000,
-        annual: 400000,
+        monthly: 30000,
+        annual: 300000,
     },
 };
 

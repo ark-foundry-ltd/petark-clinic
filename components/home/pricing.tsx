@@ -16,13 +16,13 @@ const ENTERPRISE_HREF = "/contact"; // TODO: confirm contact destination
 const plans: Record<Category, Plan[]> = {
   full: [
     { id: "free", name: "Free", tagline: "Get to know PetArk with the essentials of clinic management", cta: "Get Started Free", monthly: 0, yearly: 0 },
-    { id: "starter", name: "Starter", tagline: "For small clinics moving from paper to digital records", cta: "Choose Starter", monthly: 15000, yearly: 150000 },
-    { id: "standard", name: "Standard", tagline: "For growing clinics that need more capacity and hands-on help", cta: "Choose Standard", monthly: 30000, yearly: 300000, popular: true },
-    { id: "pro", name: "Pro", tagline: "For busy, multi-branch clinics that need advanced tools and no limits", cta: "Choose Pro", monthly: 40000, yearly: 400000 },
+    { id: "starter", name: "Starter", tagline: "For small clinics moving from paper to digital records", cta: "Choose Starter", monthly: 8500, yearly: 85000 },
+    { id: "standard", name: "Standard", tagline: "For growing clinics that need more capacity and hands-on help", cta: "Choose Standard", monthly: 12500, yearly: 125000, popular: true },
+    { id: "pro", name: "Pro", tagline: "For busy, multi-branch clinics that need advanced tools and no limits", cta: "Choose Pro", monthly: 30000, yearly: 300000 },
   ],
   cms: [
-    { id: "cms_starter", name: "CMS Starter", tagline: "Clinic management only, for small clinics that don't need inventory or POS", cta: "Choose CMS Starter", monthly: 11000, yearly: 110000 },
-    { id: "cms_standard", name: "CMS Standard", tagline: "Clinic management only, with more capacity and referrals for growing clinics", cta: "Choose CMS Standard", monthly: 21000, yearly: 210000, popular: true },
+    { id: "cms_starter", name: "CMS Starter", tagline: "Clinic management only, for small clinics that don't need inventory or POS", cta: "Choose CMS Starter", monthly: 5500, yearly: 55000 },
+    { id: "cms_standard", name: "CMS Standard", tagline: "Clinic management only, with more capacity and referrals for growing clinics", cta: "Choose CMS Standard", monthly: 9500, yearly: 95000, popular: true },
   ],
 };
 
@@ -36,9 +36,9 @@ const rows: Record<Category, Row[]> = {
     { label: "Custom roles", values: [N, "Up to 3", "Up to 8", "Up to 15"] },
     { label: "Clinic locations", values: ["Primary only", "Primary only", "Primary + 1 branch", "Primary + 2 branches"] },
     { label: "Patients", values: ["Unlimited", "Unlimited", "Unlimited", "Unlimited"] },
-    { label: "Treatments per month", values: ["10", "80", "160", "Unlimited"] },
-    { label: "Reminders per month", values: ["10", "160", "300", "Unlimited (fair use)"] },
-    { label: "Inventory SKUs", values: [N, "25", "100", "Unlimited"] },
+    { label: "Treatments per month", values: ["10", "70", "100", "Unlimited"] },
+    { label: "Reminders per month", values: ["10", "140", "200", "Unlimited (fair use)"] },
+    { label: "Inventory SKUs", values: [N, "40", "80", "Unlimited"] },
     { label: "Inventory and point of sale (POS)", values: [N, Y, Y, Y] },
     { label: "Appointment management", values: [Y, Y, Y, Y] },
     { label: "Pet profiles and visit history", values: [Y, Y, Y, Y] },
@@ -60,8 +60,8 @@ const rows: Record<Category, Row[]> = {
     { label: "Custom roles", values: ["Up to 3", "Up to 8"] },
     { label: "Clinic locations", values: ["Primary only", "Primary only"] },
     { label: "Patients", values: ["Unlimited", "Unlimited"] },
-    { label: "Treatments per month", values: ["80", "160"] },
-    { label: "Reminders per month", values: ["160", "300"] },
+    { label: "Treatments per month", values: ["70", "140"] },
+    { label: "Reminders per month", values: ["100", "200"] },
     { label: "Inventory and point of sale (POS)", values: [N, N] },
     { label: "Additional branches", values: [N, N] },
     { label: "Appointment management", values: [Y, Y] },
